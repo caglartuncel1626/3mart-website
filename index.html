@@ -2,8 +2,12 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Türkiye’nin 30 Harikası</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
   <style>
     body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f4f8; color: #333; }
     #header {
@@ -38,6 +42,7 @@
     #top-list li { margin-bottom: 6px; }
   </style>
 </head>
+
 <body>
 
 <div id="header">TÜRKİYE’NİN 30 HARİKASI</div>
@@ -53,9 +58,11 @@
   </div>
 </div>
 
-<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
+/* === TÜM VERİLER === */
 const structures = {
   "İstanbul": { name: "Ayasofya", info: "Bizans dönemi devasa yapı.",
     image: "https://upload.wikimedia.org/wikipedia/commons/9/92/Hagia_Sophia_Mars_2013.jpg", votes: 0 },
@@ -105,25 +112,25 @@ const structures = {
   "Manisa": { name: "Manisa Kalesi", info: "Şehri gören tarihi kale.",
     image: "https://upload.wikimedia.org/wikipedia/commons/7/73/Manisa_Castle.jpg", votes: 0 },
 
-  "Samsun": { name: "Bandırma Vapuru", info: "Atatürk’ün Samsun’a geldiği gemi.",
+  "Samsun": { name: "Bandırma Vapuru", info: "Atatürk’ün Samsun’a çıktığı gemi.",
     image: "https://upload.wikimedia.org/wikipedia/commons/9/9a/Bandirma_Vessel.jpg", votes: 0 },
 
   "Kocaeli": { name: "İzmit Saat Kulesi", info: "Tarihi kule.",
     image: "https://upload.wikimedia.org/wikipedia/commons/1/1e/Izmit_Clock_Tower.jpg", votes: 0 },
 
-  "Kahramanmaraş": { name: "Kahramanmaraş Kalesi", info: "Şehir kalesi.",
+  "Kahramanmaraş": { name: "Kahramanmaraş Kalesi", info: "Şehrin merkezinde kale.",
     image: "https://upload.wikimedia.org/wikipedia/commons/7/74/Kahramanmaras_Castle.jpg", votes: 0 },
 
-  "Mardin": { name: "Mardin Kalesi", info: "Kaya üzerindeki kale.",
+  "Mardin": { name: "Mardin Kalesi", info: "Kaya üzerindeki tarihi kale.",
     image: "https://upload.wikimedia.org/wikipedia/commons/9/97/Mardin_Castle.jpg", votes: 0 },
 
   "Malatya": { name: "Aslantepe Höyüğü", info: "Tarihi höyük.",
     image: "https://upload.wikimedia.org/wikipedia/commons/8/89/Aslantepe_Malatya.jpg", votes: 0 },
 
-  "Tekirdağ": { name: "Tekirdağ Kalesi", info: "Tarihi kale kalıntıları.",
+  "Tekirdağ": { name: "Tekirdağ Kalesi", info: "Tarihi kale kalıntısı.",
     image: "https://upload.wikimedia.org/wikipedia/commons/3/32/Tekirdag_Castle.jpg", votes: 0 },
 
-  "Ordu": { name: "Boztepe", info: "Şehir manzarası ile meşhur tepe.",
+  "Ordu": { name: "Boztepe", info: "Şehir manzarası ile ünlü tepe.",
     image: "https://upload.wikimedia.org/wikipedia/commons/0/0a/Ordu_Boztepe.jpg", votes: 0 },
 
   "Erzurum": { name: "Çifte Minareli Medrese", info: "Selçuklu dönemi medrese.",
@@ -132,22 +139,23 @@ const structures = {
   "Sakarya": { name: "Sakarya Köprüsü", info: "Tarihi taş köprü.",
     image: "https://upload.wikimedia.org/wikipedia/commons/6/6a/Sakarya_Bridge.jpg", votes: 0 },
 
-  "Denizli": { name: "Pamukkale", info: "Beyaz travertenler.",
+  "Denizli": { name: "Pamukkale", info: "Beyaz traverten terasları.",
     image: "https://upload.wikimedia.org/wikipedia/commons/0/09/Pamukkale_aerial_view.jpg", votes: 0 },
 
-  "Trabzon": { name: "Sümela Manastırı", info: "Kayalık yüzeye kurulu manastır.",
+  "Trabzon": { name: "Sümela Manastırı", info: "Kayalığa yapılmış manastır.",
     image: "https://upload.wikimedia.org/wikipedia/commons/5/50/Sumela_Monastery_2019.jpg", votes: 0 },
 
-  "Aydın": { name: "Milet Antik Kenti", info: "Antik Yunan-Roma kenti.",
+  "Aydın": { name: "Milet Antik Kenti", info: "Antik tiyatro.",
     image: "https://upload.wikimedia.org/wikipedia/commons/f/f0/Miletus_Theatre.jpg", votes: 0 },
 
-  "Balıkesir": { name: "Cunda Adası", info: "Tarihi taş evleriyle ünlü ada.",
+  "Balıkesir": { name: "Cunda Adası", info: "Rum mimarisi taş evleriyle ünlü ada.",
     image: "https://upload.wikimedia.org/wikipedia/commons/3/3e/Cunda_Island.jpg", votes: 0 },
 
-  "Van": { name: "Van Kalesi", info: "Urartu döneminden kale.",
+  "Van": { name: "Van Kalesi", info: "Urartular’dan kalan kale.",
     image: "https://upload.wikimedia.org/wikipedia/commons/f/f5/Van_Castle.jpg", votes: 0 }
 };
 
+/* === KOORDİNATLAR === */
 const cityCoords = {
   "İstanbul": [41.0082, 28.9784],
   "Ankara": [39.9334, 32.8597],
@@ -161,7 +169,7 @@ const cityCoords = {
   "Diyarbakır": [37.9144, 40.2306],
   "Mersin": [36.8121, 34.6415],
   "Eskişehir": [39.7767, 30.5206],
-  "Hatay": [36.2028, 36.1600],
+  "Hatay": [36.2028, 36.16],
   "Şanlıurfa": [37.1674, 38.7955],
   "Muğla": [37.215, 28.3636],
   "Manisa": [38.6191, 27.4289],
@@ -181,6 +189,7 @@ const cityCoords = {
   "Van": [38.501, 43.382]
 };
 
+/* === HARİTA === */
 const map = L.map('map').setView([39, 35], 6);
 
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
@@ -190,10 +199,9 @@ Object.keys(cityCoords).forEach(city => {
   marker.on('click', () => showCityInfo(city));
 });
 
+/* === ŞEHİR KARTI === */
 function showCityInfo(city) {
   const box = document.getElementById("info-content");
-  box.innerHTML = "";
-
   const s = structures[city];
 
   box.innerHTML = `
@@ -218,6 +226,7 @@ function showCityInfo(city) {
   highlightStars(city);
 }
 
+/* === OYLAMA === */
 function vote(city, rating) {
   structures[city].votes = rating;
   document.getElementById(`votes-${city}`).textContent = rating;
@@ -228,26 +237,33 @@ function vote(city, rating) {
 function highlightStars(city) {
   const rating = structures[city].votes;
   const stars = document.getElementById(`stars-${city}`).children;
+
   for (let i = 0; i < stars.length; i++) {
     stars[i].classList.toggle("selected", i < rating);
   }
 }
 
+/* === TOP LİSTE === */
 function updateTopList() {
   const list = document.getElementById("top-list");
-  const arr = Object.keys(structures).map(c => ({
-    city: c,
-    name: structures[c].name,
-    votes: structures[c].votes
+
+  const arr = Object.keys(structures).map(city => ({
+    city,
+    name: structures[city].name,
+    votes: structures[city].votes
   }));
+
   arr.sort((a,b) => b.votes - a.votes);
+
   list.innerHTML = "";
-  arr.slice(0, 7).forEach(i => {
+
+  arr.slice(0, 7).forEach(item => {
     const li = document.createElement("li");
-    li.textContent = `${i.name} (${i.city}) — Oy: ${i.votes}`;
+    li.textContent = `${item.name} (${item.city}) — Oy: ${item.votes}`;
     list.appendChild(li);
   });
 }
+
 updateTopList();
 </script>
 

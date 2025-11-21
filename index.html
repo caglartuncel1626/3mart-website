@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Türkiye’nin 30 Harikası</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <style>
+    body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f4f8; color: #333; }
+    #header {
+      text-align: center;
+      padding: 30px 10px;
+      background: linear-gradient(90deg, #4caf50, #2196f3);
+      color: white;
+      font-size: 36px;
+      font-weight: bold;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    #container { display: flex; height: calc(100vh - 100px); }
+    #map { width: 60%; }
+    #sidebar {
+      width: 40%;
+      overflow-y: auto;
+      padding: 20px;
+      background: white;
+      border-left: 1px solid #ddd;
+    }
+    .structure-card {
+      background: #fafafa;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .structure-card img { width: 100%; border-radius: 5px; margin-top: 10px; }
+    .star { cursor: pointer; color: #ccc; font-size: 24px; transition: 0.2s; }
+    .star.selected { color: gold; }
+    #top-list li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+
+<div id="header">TÜRKİYE’NİN 30 HARİKASI</div>
+
+<div id="container">
+  <div id="map"></div>
+
+  <div id="sidebar">
+    <div id="info-content"><h2>Haritadan bir şehir seçin</h2></div>
+
+    <h2>En Çok Oy Alan Yapılar</h2>
+    <ol id="top-list"></ol>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+const structures = {
+  "İstanbul": { name: "Ayasofya", info: "Bizans dönemi devasa yapı.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/9/92/Hagia_Sophia_Mars_2013.jpg", votes: 0 },
+
+  "Ankara": { name: "Anıtkabir", info: "Mustafa Kemal Atatürk’ün mozolesi.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/a/a6/An%C4%B1tkabir_Ankara.jpg", votes: 0 },
+
+  "İzmir": { name: "İzmir Saat Kulesi", info: "Konak Meydanı’nın simgesi.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/3/3a/Izmir_Clock_Tower_2020.jpg", votes: 0 },
+
+  "Antalya": { name: "Hadrian Kapısı", info: "Roma döneminden anıtsal kapı.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/1/1c/Antalya_Hadrian%27s_Gate.jpg", votes: 0 },
+
+  "Bursa": { name: "Ulu Camii", info: "Bursa’nın büyük camisidir.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/1/10/Bursa_Ulu_Cami_2018.jpg", votes: 0 },
+
+  "Adana": { name: "Taşköprü", info: "Roma döneminden köprü.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/3/3a/Adana_Tas_Kopru.jpg", votes: 0 },
+
+  "Gaziantep": { name: "Gaziantep Kalesi", info: "Tarihi savunma kalesi.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/1/15/Gaziantep_Castle.jpg", votes: 0 },
+
+  "Konya": { name: "Mevlana Müzesi", info: "Mevlana Celaleddin Rumi türbesi.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/5/54/Turkey%2C_Konya_-_Mevlana_Museum_01.jpg", votes: 0 },
+
+  "Kayseri": { name: "Kayseri Kalesi", info: "Tarihi merkez kale.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/4/48/Kayseri_Castle_Exterior.jpg", votes: 0 },
+
+  "Diyarbakır": { name: "Diyarbakır Surları", info: "UNESCO Dünya Mirası surlar.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/4/40/Diyarbak%C4%B1r_Walls.jpg", votes: 0 },
+
+  "Mersin": { name: "Kızkalesi", info: "Denizin ortasında kale.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/0/0e/Kizkalesi_Mersin.jpg", votes: 0 },
+
+  "Eskişehir": { name: "Odunpazarı Evleri", info: "Tarihi Osmanlı evleri.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/1/1a/Eski%C5%9Fehir_odunpazar%C4%B1_evleri.jpg", votes: 0 },
+
+  "Hatay": { name: "St. Pierre Kilisesi", info: "Hristiyanlığın ilk kiliselerinden.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/1/1a/Hatay_Antakya_St._Pierre_Kilisesi.jpg", votes: 0 },
+
+  "Şanlıurfa": { name: "Göbeklitepe", info: "Dünyanın bilinen en eski tapınağı.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/7/70/G%C3%B6bekli_Tepe_2015-39.jpg", votes: 0 },
+
+  "Muğla": { name: "Bodrum Kalesi", info: "Kıyı kalesi.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/9/94/Bodrum_Castle.jpg", votes: 0 },
+
+  "Manisa": { name: "Manisa Kalesi", info: "Şehri gören tarihi kale.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/7/73/Manisa_Castle.jpg", votes: 0 },
+
+  "Samsun": { name: "Bandırma Vapuru", info: "Atatürk’ün Samsun’a geldiği gemi.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/9/9a/Bandirma_Vessel.jpg", votes: 0 },
+
+  "Kocaeli": { name: "İzmit Saat Kulesi", info: "Tarihi kule.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/1/1e/Izmit_Clock_Tower.jpg", votes: 0 },
+
+  "Kahramanmaraş": { name: "Kahramanmaraş Kalesi", info: "Şehir kalesi.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/7/74/Kahramanmaras_Castle.jpg", votes: 0 },
+
+  "Mardin": { name: "Mardin Kalesi", info: "Kaya üzerindeki kale.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/9/97/Mardin_Castle.jpg", votes: 0 },
+
+  "Malatya": { name: "Aslantepe Höyüğü", info: "Tarihi höyük.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/8/89/Aslantepe_Malatya.jpg", votes: 0 },
+
+  "Tekirdağ": { name: "Tekirdağ Kalesi", info: "Tarihi kale kalıntıları.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/3/32/Tekirdag_Castle.jpg", votes: 0 },
+
+  "Ordu": { name: "Boztepe", info: "Şehir manzarası ile meşhur tepe.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/0/0a/Ordu_Boztepe.jpg", votes: 0 },
+
+  "Erzurum": { name: "Çifte Minareli Medrese", info: "Selçuklu dönemi medrese.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/8/8b/Cifte_Minareli_Medrese_Erzurum.jpg", votes: 0 },
+
+  "Sakarya": { name: "Sakarya Köprüsü", info: "Tarihi taş köprü.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/6/6a/Sakarya_Bridge.jpg", votes: 0 },
+
+  "Denizli": { name: "Pamukkale", info: "Beyaz travertenler.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/0/09/Pamukkale_aerial_view.jpg", votes: 0 },
+
+  "Trabzon": { name: "Sümela Manastırı", info: "Kayalık yüzeye kurulu manastır.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/5/50/Sumela_Monastery_2019.jpg", votes: 0 },
+
+  "Aydın": { name: "Milet Antik Kenti", info: "Antik Yunan-Roma kenti.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/f/f0/Miletus_Theatre.jpg", votes: 0 },
+
+  "Balıkesir": { name: "Cunda Adası", info: "Tarihi taş evleriyle ünlü ada.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/3/3e/Cunda_Island.jpg", votes: 0 },
+
+  "Van": { name: "Van Kalesi", info: "Urartu döneminden kale.",
+    image: "https://upload.wikimedia.org/wikipedia/commons/f/f5/Van_Castle.jpg", votes: 0 }
+};
+
+const cityCoords = {
+  "İstanbul": [41.0082, 28.9784],
+  "Ankara": [39.9334, 32.8597],
+  "İzmir": [38.4237, 27.1428],
+  "Antalya": [36.8969, 30.7133],
+  "Bursa": [40.195, 29.06],
+  "Adana": [37.0017, 35.3289],
+  "Gaziantep": [37.0662, 37.3833],
+  "Konya": [37.8716, 32.4843],
+  "Kayseri": [38.7312, 35.4787],
+  "Diyarbakır": [37.9144, 40.2306],
+  "Mersin": [36.8121, 34.6415],
+  "Eskişehir": [39.7767, 30.5206],
+  "Hatay": [36.2028, 36.1600],
+  "Şanlıurfa": [37.1674, 38.7955],
+  "Muğla": [37.215, 28.3636],
+  "Manisa": [38.6191, 27.4289],
+  "Samsun": [41.2867, 36.33],
+  "Kocaeli": [40.7655, 29.94],
+  "Kahramanmaraş": [37.5758, 36.9373],
+  "Mardin": [37.3122, 40.7344],
+  "Malatya": [38.355, 38.309],
+  "Tekirdağ": [40.9833, 27.5167],
+  "Ordu": [40.9833, 37.8797],
+  "Erzurum": [39.904, 41.267],
+  "Sakarya": [40.7561, 30.3784],
+  "Denizli": [37.7833, 29.0852],
+  "Trabzon": [41.0, 39.72],
+  "Aydın": [37.845, 27.845],
+  "Balıkesir": [39.6484, 27.8826],
+  "Van": [38.501, 43.382]
+};
+
+const map = L.map('map').setView([39, 35], 6);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+Object.keys(cityCoords).forEach(city => {
+  const marker = L.marker(cityCoords[city]).addTo(map);
+  marker.on('click', () => showCityInfo(city));
+});
+
+function showCityInfo(city) {
+  const box = document.getElementById("info-content");
+  box.innerHTML = "";
+
+  const s = structures[city];
+
+  box.innerHTML = `
+    <div class="structure-card">
+      <h2>${city}</h2>
+      <h3>${s.name}</h3>
+      <p>${s.info}</p>
+      <img src="${s.image}">
+      <div id="stars-${city}"></div>
+      <p>Oy: <span id="votes-${city}">${s.votes}</span></p>
+    </div>
+  `;
+
+  const starsDiv = document.getElementById(`stars-${city}`);
+  for (let i = 1; i <= 5; i++) {
+    const star = document.createElement("span");
+    star.className = "star";
+    star.innerHTML = "★";
+    star.onclick = () => vote(city, i);
+    starsDiv.appendChild(star);
+  }
+  highlightStars(city);
+}
+
+function vote(city, rating) {
+  structures[city].votes = rating;
+  document.getElementById(`votes-${city}`).textContent = rating;
+  highlightStars(city);
+  updateTopList();
+}
+
+function highlightStars(city) {
+  const rating = structures[city].votes;
+  const stars = document.getElementById(`stars-${city}`).children;
+  for (let i = 0; i < stars.length; i++) {
+    stars[i].classList.toggle("selected", i < rating);
+  }
+}
+
+function updateTopList() {
+  const list = document.getElementById("top-list");
+  const arr = Object.keys(structures).map(c => ({
+    city: c,
+    name: structures[c].name,
+    votes: structures[c].votes
+  }));
+  arr.sort((a,b) => b.votes - a.votes);
+  list.innerHTML = "";
+  arr.slice(0, 7).forEach(i => {
+    const li = document.createElement("li");
+    li.textContent = `${i.name} (${i.city}) — Oy: ${i.votes}`;
+    list.appendChild(li);
+  });
+}
+updateTopList();
+</script>
+
+</body>
+</html>
